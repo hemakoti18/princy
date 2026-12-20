@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "build": "esbuild ./components/home-cursor.tsx --bundle --minify --outfile=assets/liquid-glass-cursor.js",
+    "build": "esbuild ./components/site-effects.ts --bundle --minify --outfile=assets/site-effects.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

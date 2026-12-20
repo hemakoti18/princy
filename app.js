@@ -501,7 +501,7 @@
     activePhotoIdx = (idx + polaroids.length) % polaroids.length;
     const card = polaroids[activePhotoIdx];
     const img = card.querySelector('img');
-    lightboxImg.src = img.src;
+    lightboxImg.src = card.dataset.full || img.src;
     lightboxImg.alt = img.alt;
     lightboxCaption.textContent = card.dataset.caption || '';
     lightbox.hidden = false;
@@ -534,26 +534,72 @@
     });
   });
 
-  // ---------------- Make a Wish Birthday Cake ----------------
-  const cakeStage = document.getElementById('cake-stage');
+  // ---------------- Make a Wish — Excited Spinning Girl ----------------
+  const wishStage = document.getElementById('wish-girl-stage');
+  const wishFrames = wishStage
+    ? Array.from(wishStage.querySelectorAll('.wish-frame:not([data-pose="celebrate"])'))
+    : [];
+  const celebrateFrame = wishStage ? wishStage.querySelector('.wish-frame[data-pose="celebrate"]') : null;
   const blowBtn = document.getElementById('blow-candles-btn');
   const wishPrompt = document.getElementById('wish-prompt');
   const wishRevealed = document.getElementById('wish-revealed');
+  const wishPhotos = document.getElementById('wish-photos');
   const relightBtn = document.getElementById('relight-btn');
 
+  let spinIdx = 0;
+  let spinTimer = null;
+
+  function showWishFrame(target) {
+    if (!wishStage) return;
+    wishStage.querySelectorAll('.wish-frame').forEach((img) => {
+      img.classList.toggle('is-active', img === target);
+    });
+  }
+
+  function startGirlSpin() {
+    if (!wishStage || wishFrames.length === 0) return;
+    stopGirlSpin();
+    wishStage.classList.remove('is-celebrating');
+    wishStage.classList.add('is-spinning');
+    spinIdx = 0;
+    showWishFrame(wishFrames[spinIdx]);
+
+    spinTimer = setInterval(() => {
+      spinIdx = (spinIdx + 1) % wishFrames.length;
+      showWishFrame(wishFrames[spinIdx]);
+    }, 820);
+  }
+
+  function stopGirlSpin() {
+    if (spinTimer) {
+      clearInterval(spinTimer);
+      spinTimer = null;
+    }
+    if (wishStage) wishStage.classList.remove('is-spinning');
+  }
+
+  startGirlSpin();
+
   blowBtn.addEventListener('click', () => {
-    cakeStage.classList.add('is-blown');
+    stopGirlSpin();
+    if (wishStage) wishStage.classList.add('is-celebrating');
+    if (celebrateFrame) showWishFrame(celebrateFrame);
     blowBtn.hidden = true;
     wishPrompt.hidden = true;
     wishRevealed.hidden = false;
-    launchConfetti(140);
+    wishPhotos.hidden = false;
+    document.getElementById('wish-photos-title').focus({ preventScroll: true });
+    wishPhotos.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    launchConfetti(150);
   });
 
   relightBtn.addEventListener('click', () => {
-    cakeStage.classList.remove('is-blown');
+    startGirlSpin();
     blowBtn.hidden = false;
     wishPrompt.hidden = false;
     wishRevealed.hidden = true;
+    wishPhotos.hidden = true;
+    blowBtn.focus({ preventScroll: true });
   });
 
   // ---------------- Ambient Floating Gold Sparkles ----------------

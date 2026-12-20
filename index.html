@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
   <link rel="preload" href="assets/intro/garden-girl.webp" as="image" fetchpriority="high" />
   <link rel="preload" href="assets/intro/garden.webp" as="image" />
-  <link rel="stylesheet" href="styles.css?v=garden-walk" />
+  <link rel="stylesheet" href="styles.css?v=wish-photo-carousel" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -186,7 +186,7 @@
         </div>
         <div class="cover-links">
           <a href="#memories" id="open-surprise-btn" aria-haspopup="dialog">Open Your Surprise <span aria-hidden="true">↗</span></a>
-          <a href="#memories" id="open-memories-btn" aria-haspopup="dialog">Our Memories <span aria-hidden="true">↓</span></a>
+          <a href="#memories" id="open-memories-btn" aria-haspopup="dialog">Your Memories <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
@@ -195,7 +195,7 @@
       <button id="close-sudoku" class="sudoku-close" type="button" aria-label="Close Sudoku" autofocus>×</button>
       <form id="surprise-puzzle">
         <h2 id="sudoku-title" class="section-title">Mini Sudoku</h2>
-        <p id="sudoku-rules">Fill one blank per row to unlock Our Favorite Memories. Tap a square and choose a number from 1 to 9.</p>
+        <p id="sudoku-rules">Fill one blank per row to unlock Your Favorite Memories. Tap a square and choose a number from 1 to 9.</p>
         <div id="sudoku-board" class="sudoku-board" role="group" aria-label="9 by 9 Sudoku" aria-describedby="sudoku-rules"></div>
         <div id="sudoku-keypad" class="sudoku-keypad" role="group" aria-label="Numbers 1 to 9"></div>
         <button class="btn-primary" type="submit">Check answers</button>
@@ -234,51 +234,51 @@
       <div class="container">
         <div class="section-head reveal-on-scroll">
           <p class="eyebrow">MOMENTS FROZEN IN TIME</p>
-          <h2 id="memories-title" class="section-title" tabindex="-1">Our Favorite Memories</h2>
+          <h2 id="memories-title" class="section-title" tabindex="-1">Your Favorite Memories</h2>
           <p class="section-sub">Tap any Polaroid to see it up close</p>
         </div>
 
         <div class="polaroid-grid">
-          <button class="polaroid reveal-on-scroll" data-tilt="-3" data-caption="Golden Hour Glow — that unforgettable smile in warm sunlight" type="button">
+          <button class="polaroid reveal-on-scroll" data-tilt="-3" data-full="assets/memories/memory-1.jpg" data-caption="Golden Smile — glowing warmly in natural sunlight" type="button">
             <div class="polaroid-photo">
-              <img src="assets/photos/princy-saree-smile.jpg" alt="Princy smiling warmly in floral saree" loading="lazy" />
+              <img src="assets/memories/memory-1-card.jpg" alt="Princy smiling warmly looking to the side" loading="lazy" />
             </div>
             <span class="polaroid-caption">Golden Smile</span>
           </button>
 
-          <button class="polaroid reveal-on-scroll delay-1" data-tilt="2.2" data-caption="Effortless Sparkle — glowing eyes & favorite earrings" type="button">
+          <button class="polaroid reveal-on-scroll delay-1" data-tilt="2.2" data-full="assets/memories/memory-2.jpg" data-caption="Quiet Grace — soft, calm, and effortlessly timeless" type="button">
             <div class="polaroid-photo">
-              <img src="assets/photos/princy-saree-glasses-smile.jpg" alt="Princy wearing glasses with a bright smile" loading="lazy" />
+              <img src="assets/memories/memory-2-card.jpg" alt="Princy looking down thoughtfully in floral saree" loading="lazy" />
             </div>
-            <span class="polaroid-caption">That Smile</span>
+            <span class="polaroid-caption">Quiet Grace</span>
           </button>
 
-          <button class="polaroid reveal-on-scroll delay-2" data-tilt="-1.8" data-caption="Pure Grace — timeless elegance in every single frame" type="button">
+          <button class="polaroid reveal-on-scroll delay-2" data-tilt="-1.8" data-full="assets/memories/memory-3.jpg" data-caption="Candid Magic — that unforgettable over-the-shoulder smile" type="button">
             <div class="polaroid-photo">
-              <img src="assets/photos/princy-doorway.jpg" alt="Princy standing in a warm doorway" loading="lazy" />
-            </div>
-            <span class="polaroid-caption">Pure Grace</span>
-          </button>
-
-          <button class="polaroid reveal-on-scroll" data-tilt="2.8" data-caption="Little Candid Magic — caught looking back with a smile" type="button">
-            <div class="polaroid-photo">
-              <img src="assets/photos/princy-saree-candid.jpg" alt="Candid smiling photo of Princy looking over shoulder" loading="lazy" />
+              <img src="assets/memories/memory-3-card.jpg" alt="Princy smiling back over her shoulder" loading="lazy" />
             </div>
             <span class="polaroid-caption">Candid Magic</span>
           </button>
 
-          <button class="polaroid reveal-on-scroll delay-1" data-tilt="-2.4" data-caption="Soft Breezes — calm, sweet, and endlessly radiant" type="button">
+          <button class="polaroid reveal-on-scroll" data-tilt="2.8" data-full="assets/memories/memory-4.jpg" data-caption="Pure Joy — the brightest smile in the room" type="button">
             <div class="polaroid-photo">
-              <img src="assets/photos/princy-saree-hair.jpg" alt="Princy brushing her hair with a soft smile" loading="lazy" />
+              <img src="assets/memories/memory-4-card.jpg" alt="Princy with a big radiant smile" loading="lazy" />
             </div>
-            <span class="polaroid-caption">Soft Moments</span>
+            <span class="polaroid-caption">Pure Joy</span>
           </button>
 
-          <button class="polaroid reveal-on-scroll delay-2" data-tilt="1.6" data-caption="Birthday Queen — celebrating the loveliest soul" type="button">
+          <button class="polaroid reveal-on-scroll delay-1" data-tilt="-2.4" data-full="assets/memories/memory-5.jpg" data-caption="Sweetest Gaze — warm eyes and effortless charm" type="button">
             <div class="polaroid-photo">
-              <img src="assets/photos/princy-hbd-chair.jpg" alt="Princy smiling by birthday decorations" loading="lazy" />
+              <img src="assets/memories/memory-5-card.jpg" alt="Princy smiling softly at the camera" loading="lazy" />
             </div>
-            <span class="polaroid-caption">Birthday Queen</span>
+            <span class="polaroid-caption">Sweetest Gaze</span>
+          </button>
+
+          <button class="polaroid reveal-on-scroll delay-2" data-tilt="1.6" data-full="assets/memories/memory-6.jpg" data-caption="Soft Light — leaning into a golden afternoon" type="button">
+            <div class="polaroid-photo">
+              <img src="assets/memories/memory-6-card.jpg" alt="Princy smiling gently beside a stone pillar" loading="lazy" />
+            </div>
+            <span class="polaroid-caption">Soft Light</span>
           </button>
         </div>
       </div>
@@ -407,53 +407,20 @@
     <section id="wish" class="section wish-section">
       <div class="container">
         <div class="wish-card reveal-on-scroll">
-          <div class="cake-stage" id="cake-stage" aria-label="Birthday cake with glowing candles">
-            <svg class="cake-svg" viewBox="0 0 240 200" fill="none">
-              <!-- Plate -->
-              <ellipse cx="120" cy="176" rx="88" ry="11" fill="#F1DFD8" stroke="#D4AF7A" stroke-width="1.5" />
-              <!-- Bottom tier -->
-              <rect x="48" y="128" width="144" height="46" rx="10" fill="#FFF7F2" stroke="#D4AF7A" stroke-width="2" />
-              <path d="M48 142 Q66 154 84 142 T120 142 T156 142 T192 142" stroke="#E8B8BE" stroke-width="5" stroke-linecap="round" fill="none" />
-              <!-- Top tier -->
-              <rect x="68" y="88" width="104" height="42" rx="9" fill="#FCEAE8" stroke="#D4AF7A" stroke-width="2" />
-              <path d="M68 100 Q81 112 94 100 T120 100 T146 100 T172 100" stroke="#C87A88" stroke-width="4" stroke-linecap="round" fill="none" />
-
-              <!-- 5 Candles -->
-              <g class="candles">
-                <g class="candle" transform="translate(82, 54)">
-                  <rect x="0" y="12" width="7" height="24" rx="2" fill="#F9EFEA" stroke="#D4AF7A" stroke-width="1.2" />
-                  <line x1="3.5" y1="8" x2="3.5" y2="12" stroke="#5A4540" stroke-width="1.3" />
-                  <path class="flame" d="M3.5 -2 C7 3 7.5 7.5 3.5 9.2 C-0.5 7.5 0 3 3.5 -2 Z" fill="#FFB84D" />
-                  <circle class="flame-halo" cx="3.5" cy="4.5" r="8" fill="#FFD980" opacity="0.28" />
-                </g>
-                <g class="candle" transform="translate(99, 48)">
-                  <rect x="0" y="12" width="7" height="30" rx="2" fill="#F9EFEA" stroke="#D4AF7A" stroke-width="1.2" />
-                  <line x1="3.5" y1="8" x2="3.5" y2="12" stroke="#5A4540" stroke-width="1.3" />
-                  <path class="flame" d="M3.5 -2 C7 3 7.5 7.5 3.5 9.2 C-0.5 7.5 0 3 3.5 -2 Z" fill="#FFB84D" />
-                  <circle class="flame-halo" cx="3.5" cy="4.5" r="8" fill="#FFD980" opacity="0.28" />
-                </g>
-                <g class="candle" transform="translate(116.5, 44)">
-                  <rect x="0" y="12" width="7" height="34" rx="2" fill="#F9EFEA" stroke="#D4AF7A" stroke-width="1.2" />
-                  <line x1="3.5" y1="8" x2="3.5" y2="12" stroke="#5A4540" stroke-width="1.3" />
-                  <path class="flame" d="M3.5 -2 C7 3 7.5 7.5 3.5 9.2 C-0.5 7.5 0 3 3.5 -2 Z" fill="#FFB84D" />
-                  <circle class="flame-halo" cx="3.5" cy="4.5" r="9" fill="#FFD980" opacity="0.32" />
-                </g>
-                <g class="candle" transform="translate(134, 48)">
-                  <rect x="0" y="12" width="7" height="30" rx="2" fill="#F9EFEA" stroke="#D4AF7A" stroke-width="1.2" />
-                  <line x1="3.5" y1="8" x2="3.5" y2="12" stroke="#5A4540" stroke-width="1.3" />
-                  <path class="flame" d="M3.5 -2 C7 3 7.5 7.5 3.5 9.2 C-0.5 7.5 0 3 3.5 -2 Z" fill="#FFB84D" />
-                  <circle class="flame-halo" cx="3.5" cy="4.5" r="8" fill="#FFD980" opacity="0.28" />
-                </g>
-                <g class="candle" transform="translate(151, 54)">
-                  <rect x="0" y="12" width="7" height="24" rx="2" fill="#F9EFEA" stroke="#D4AF7A" stroke-width="1.2" />
-                  <line x1="3.5" y1="8" x2="3.5" y2="12" stroke="#5A4540" stroke-width="1.3" />
-                  <path class="flame" d="M3.5 -2 C7 3 7.5 7.5 3.5 9.2 C-0.5 7.5 0 3 3.5 -2 Z" fill="#FFB84D" />
-                  <circle class="flame-halo" cx="3.5" cy="4.5" r="8" fill="#FFD980" opacity="0.28" />
-                </g>
-              </g>
-            </svg>
-            <div class="smoke-layer" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
+          <div class="wish-girl-stage" id="wish-girl-stage" aria-label="Little girl excitedly turning around waiting for the birthday magic">
+            <div class="wish-halo" aria-hidden="true"></div>
+            <div class="wish-orbit" aria-hidden="true">
+              <span>✦</span>
+              <span>✧</span>
+              <span>✦</span>
+              <span>·</span>
+            </div>
+            <div class="wish-girl-frame">
+              <img class="wish-frame is-active" data-pose="front" src="assets/wish/girl-front.jpg" alt="Little girl waiting eagerly with clasped hands" />
+              <img class="wish-frame" data-pose="right" src="assets/wish/girl-right.jpg" alt="Little girl twirling happily to the side" />
+              <img class="wish-frame" data-pose="back" src="assets/wish/girl-back.jpg" alt="Little girl spinning joyfully with her floral dress billowing" />
+              <img class="wish-frame" data-pose="left" src="assets/wish/girl-left.jpg" alt="Little girl turning back around with an excited smile" />
+              <img class="wish-frame" data-pose="celebrate" src="assets/wish/girl-celebrate.jpg" alt="Little girl cheering happily with both hands raised" />
             </div>
           </div>
 
@@ -463,7 +430,7 @@
               Close your eyes for a second, think of your sweetest dream, and tap the button below.
             </p>
             <button id="blow-candles-btn" class="btn-primary" type="button">
-              Blow Out Candles
+              Let the magic begin
             </button>
 
             <div id="wish-revealed" class="wish-revealed" hidden>
@@ -472,10 +439,15 @@
                 May this year bring you all the love, laughter, peace, and magic your heart can hold.
                 Happy Birthday, Princy — <strong>TE AMO</strong> ♥
               </p>
-              <button id="relight-btn" class="btn-link" type="button">Light candles again</button>
+              <button id="relight-btn" class="btn-link" type="button">Replay the surprise</button>
             </div>
           </div>
         </div>
+        <section id="wish-photos" class="wish-photos" aria-labelledby="wish-photos-title" hidden>
+          <h3 id="wish-photos-title" tabindex="-1">Princy in Pictures</h3>
+          <p>Swipe or drag to turn the photos.</p>
+          <div id="wish-carousel"></div>
+        </section>
       </div>
     </section>
 
@@ -499,7 +471,7 @@
 
   <div id="home-cursor" aria-hidden="true"></div>
   <script src="garden-motion.js?v=garden-walk" defer></script>
-  <script src="app.js?v=home-song-return" defer></script>
-  <script src="assets/liquid-glass-cursor.js" defer></script>
+  <script src="app.js?v=wish-photo-carousel" defer></script>
+  <script src="assets/site-effects.js" defer></script>
 </body>
 </html>
