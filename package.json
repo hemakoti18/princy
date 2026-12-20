@@ -1,0 +1,19 @@
+{
+  "name": "te-amo",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "esbuild ./components/home-cursor.tsx --bundle --minify --outfile=assets/liquid-glass-cursor.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

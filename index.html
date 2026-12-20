@@ -20,10 +20,7 @@
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Optional real audio file support (falls back to soft built-in melody) -->
-  <audio id="bg-audio" preload="none" loop>
-    <source src="assets/song.mp3" type="audio/mpeg" />
-  </audio>
+  <audio id="bg-audio" src="assets/song.mp3" preload="metadata" loop></audio>
   <audio id="garden-entrance-audio" src="assets/intro/garden-entrance.mp3" preload="auto"></audio>
 
   <!-- =========================================================
@@ -49,7 +46,7 @@
     </div>
 
     <div id="intro-portrait" class="intro-portrait" hidden>
-      <video id="intro-video" class="intro-video" src="assets/intro/portrait-scored.mp4" poster="assets/intro/portrait-opening.jpg" playsinline preload="auto" aria-label="Princy's eyes, smile, earrings and pendant"></video>
+      <video id="intro-video" class="intro-video" src="assets/intro/portrait-scored.mp4?v=slow-eyes" poster="assets/intro/portrait-opening.jpg" playsinline preload="auto" aria-label="Princy's eyes, smile, earrings and pendant"></video>
     </div>
 
     <!-- Dynamic Slow-Motion Photo Cinema Sequence -->
@@ -499,7 +496,9 @@
     <button id="lightbox-next" class="lightbox-nav next" type="button" aria-label="Next photo">›</button>
   </div>
 
+  <div id="home-cursor" aria-hidden="true"></div>
   <script src="garden-motion.js?v=garden-walk" defer></script>
-  <script src="app.js?v=garden-entrance-music" defer></script>
+  <script src="app.js?v=home-song-return" defer></script>
+  <script src="assets/liquid-glass-cursor.js" defer></script>
 </body>
 </html>

@@ -31,101 +31,65 @@
   const bgAudio = document.getElementById('bg-audio');
   const openSurpriseBtn = document.getElementById('open-surprise-btn');
 
-  // ---------------- Ambient Soft Music (MP3 or Built-in Music Box) ----------------
-  let isMusicOn = false;
-  let useFileAudio = false;
-  let audioCtx = null;
-  let melodyTimer = null;
-  let noteStep = 0;
+  // ---------------- Home Page Music ----------------
+  let homeMusicEnabled = true;
+  let pageLeaving = false;
+  const homeSongPositionKey = 'te-amo-home-song-position';
+  bgAudio.volume = 0.45;
 
-  // Check if user dropped in assets/song.mp3
-  fetch('assets/song.mp3', { method: 'HEAD' })
-    .then((res) => { if (res.ok) useFileAudio = true; })
-    .catch(() => { useFileAudio = false; });
-
-  // Gentle romantic music-box arpeggio in C major / A minor / F / G
-  const melody = [
-    523.25, 659.25, 783.99, 659.25, 1046.5, 987.77, 783.99, 659.25,
-    440.00, 523.25, 659.25, 523.25, 880.00, 783.99, 659.25, 523.25,
-    349.23, 440.00, 523.25, 659.25, 698.46, 659.25, 523.25, 440.00,
-    392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 392.00
-  ];
-
-  function playMusicBoxNote(freq) {
-    if (!audioCtx || audioCtx.state !== 'running') return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const oscHarm = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    oscHarm.type = 'triangle';
-    oscHarm.frequency.setValueAtTime(freq * 2, now);
-
-    const harmGain = audioCtx.createGain();
-    harmGain.gain.setValueAtTime(0.08, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
-
-    osc.connect(gain);
-    oscHarm.connect(harmGain);
-    harmGain.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc.start(now);
-    oscHarm.start(now);
-    osc.stop(now + 1.9);
-    oscHarm.stop(now + 1.9);
-  }
-
-  function startMusic() {
-    if (useFileAudio) {
-      bgAudio.volume = 0.45;
-      bgAudio.play().catch(() => {});
-    } else {
-      if (!audioCtx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        audioCtx = new AudioCtx();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      if (melodyTimer) clearInterval(melodyTimer);
-      playMusicBoxNote(melody[noteStep % melody.length]);
-      noteStep++;
-      melodyTimer = setInterval(() => {
-        playMusicBoxNote(melody[noteStep % melody.length]);
-        noteStep++;
-      }, 620);
+  function restoreHomeSongPosition() {
+    try {
+      const seconds = Number(sessionStorage.getItem(homeSongPositionKey));
+      if (seconds > 0 && seconds < bgAudio.duration) bgAudio.currentTime = seconds;
+    } catch {
+      // Playback still works when browser storage is unavailable.
     }
-    isMusicOn = true;
-    syncMusicUI();
   }
 
-  function stopMusic() {
-    bgAudio.pause();
-    if (melodyTimer) {
-      clearInterval(melodyTimer);
-      melodyTimer = null;
+  if (bgAudio.readyState > 0) restoreHomeSongPosition();
+  else bgAudio.addEventListener('loadedmetadata', restoreHomeSongPosition, { once: true });
+
+  function syncHomeMusic() {
+    if (!homeMusicEnabled || !introFinished || document.hidden || pageLeaving) {
+      bgAudio.pause();
+    } else if (bgAudio.paused) {
+      bgAudio.play().catch(() => {}); // A home-page tap can retry blocked autoplay.
     }
-    isMusicOn = false;
-    syncMusicUI();
-  }
-
-  function toggleMusic() {
-    if (isMusicOn) stopMusic();
-    else startMusic();
   }
 
   function syncMusicUI() {
-    musicToggle.classList.toggle('is-playing', isMusicOn);
-    musicToggle.setAttribute('aria-pressed', String(isMusicOn));
-    musicLabel.textContent = isMusicOn ? 'Pause Song' : 'Play Our Song';
+    const playing = !bgAudio.paused && !bgAudio.ended;
+    musicToggle.classList.toggle('is-playing', playing);
+    musicToggle.setAttribute('aria-pressed', String(playing));
+    musicLabel.textContent = playing ? 'Pause Song' : 'Play Our Song';
   }
 
-  musicToggle.addEventListener('click', toggleMusic);
+  musicToggle.addEventListener('click', () => {
+    homeMusicEnabled = bgAudio.paused;
+    syncHomeMusic();
+  });
+  bgAudio.addEventListener('playing', syncMusicUI);
+  bgAudio.addEventListener('pause', syncMusicUI);
+  bgAudio.addEventListener('error', syncMusicUI);
+  site.addEventListener('click', (event) => {
+    if (!musicToggle.contains(event.target)) syncHomeMusic();
+  });
+  document.addEventListener('visibilitychange', syncHomeMusic);
+  window.addEventListener('pagehide', () => {
+    pageLeaving = true;
+    syncHomeMusic();
+    if (!bgAudio.readyState) return;
+    try {
+      sessionStorage.setItem(homeSongPositionKey, String(bgAudio.currentTime));
+    } catch {
+      // The browser can preserve the existing player without storage.
+    }
+  });
+  window.addEventListener('pageshow', () => {
+    pageLeaving = false;
+    syncHomeMusic();
+  });
+
   introSoundBtn.addEventListener('click', () => {
     if (entranceAudioBlocked) {
       setIntroMuted(false);
@@ -183,6 +147,7 @@
     introOverlay.classList.add('is-leaving');
     body.classList.remove('intro-active');
     site.inert = false;
+    syncHomeMusic();
     revealVisibleElements();
     setTimeout(() => launchConfetti(42), 500);
   }
@@ -247,7 +212,7 @@
     cancelAnimationFrame(portraitFrame);
     gardenZoom?.cancel();
     gardenZoom = null;
-    if (isMusicOn) stopMusic();
+    syncHomeMusic();
     introCinema.hidden = true;
     entranceAudio.pause();
     entranceAudioBlocked = false;
