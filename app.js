@@ -9,6 +9,16 @@
   const body = document.body;
   const introOverlay = document.getElementById('intro-overlay');
   const introVideo = document.getElementById('intro-video');
+  const entranceAudio = document.getElementById('garden-entrance-audio');
+  const portraitReveal = document.getElementById('intro-portrait');
+  const introGarden = document.getElementById('intro-garden');
+  const gardenCamera = introGarden.querySelector('.garden-camera');
+  const gardenCharacter = introGarden.querySelector('.garden-character');
+  const gardenCheeks = Array.from(introGarden.querySelectorAll('.garden-cheek'));
+  const gardenArtwork = document.getElementById('garden-artwork');
+  const gardenMotion = window.createGardenMotion?.(document.getElementById('garden-motion'), gardenArtwork, introGarden);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const site = document.getElementById('site');
   const introCinema = document.getElementById('intro-cinema');
   const introScenes = Array.from(document.querySelectorAll('.intro-scene'));
   const progressBar = document.getElementById('intro-progress-bar');
@@ -113,16 +123,45 @@
     musicToggle.classList.toggle('is-playing', isMusicOn);
     musicToggle.setAttribute('aria-pressed', String(isMusicOn));
     musicLabel.textContent = isMusicOn ? 'Pause Song' : 'Play Our Song';
-    introSoundLabel.textContent = isMusicOn ? 'Mute Music' : 'Play Music';
   }
 
-  introSoundBtn.addEventListener('click', toggleMusic);
   musicToggle.addEventListener('click', toggleMusic);
+  introSoundBtn.addEventListener('click', () => {
+    if (entranceAudioBlocked) {
+      setIntroMuted(false);
+      if (introGarden.classList.contains('is-waiting')) {
+        enterGarden();
+      } else {
+        playEntranceMusic();
+      }
+      return;
+    }
+    setIntroMuted(!introVideo.muted);
+    if (!introVideo.muted) playEntranceMusic();
+  });
+
+  function setIntroMuted(muted) {
+    introVideo.muted = muted;
+    if (muted) entranceAudio.pause();
+    introSoundBtn.setAttribute('aria-pressed', String(muted));
+    const label = entranceAudioBlocked ? 'Play Walk Music' : muted ? 'Unmute Intro' : 'Mute Intro';
+    introSoundBtn.setAttribute('aria-label', label);
+    introSoundLabel.textContent = label;
+  }
 
   // ---------------- Cinematic Intro Controller ----------------
   let sceneTimer = null;
   let progressInterval = null;
   let introFinished = false;
+  let gardenTimer;
+  let gardenZoom;
+  let portraitFrame;
+  let introRun = 0;
+  let entranceStartedAt = 0;
+  let entranceAudioBlocked = false;
+  const entranceDuration = 4200;
+  // The scored MP4 holds the original first frame until this media time.
+  const irisCueSeconds = 1.25;
   const totalDuration = introScenes.reduce(
     (sum, el) => sum + Number(el.dataset.duration || 3200),
     0
@@ -131,20 +170,32 @@
   function finishIntro() {
     if (introFinished) return;
     introFinished = true;
+    introRun += 1;
     clearTimeout(sceneTimer);
+    clearTimeout(gardenTimer);
     clearInterval(progressInterval);
+    cancelAnimationFrame(portraitFrame);
+    gardenMotion?.stop();
+    gardenCheeks.forEach((cheek) => { cheek.disabled = true; });
+    entranceAudio.pause();
     introVideo.pause();
     progressBar.style.width = '100%';
     introOverlay.classList.add('is-leaving');
     body.classList.remove('intro-active');
+    site.inert = false;
     revealVisibleElements();
     setTimeout(() => launchConfetti(42), 500);
   }
 
   function runCinemaSequence() {
     introFinished = false;
+    cancelAnimationFrame(portraitFrame);
     introVideo.classList.remove('is-active');
-    introCinema.style.display = 'block';
+    portraitReveal.classList.remove('is-revealing');
+    portraitReveal.hidden = true;
+    introGarden.hidden = true;
+    gardenMotion?.stop();
+    introCinema.hidden = false;
     introOverlay.classList.remove('is-leaving');
     body.classList.add('intro-active');
     progressBar.style.width = '0%';
@@ -188,15 +239,136 @@
   }
 
   function startIntro() {
+    introRun += 1;
     introFinished = false;
-    introCinema.style.display = 'none';
-    introVideo.classList.add('is-active');
+    clearTimeout(gardenTimer);
+    clearTimeout(sceneTimer);
+    clearInterval(progressInterval);
+    cancelAnimationFrame(portraitFrame);
+    gardenZoom?.cancel();
+    gardenZoom = null;
+    if (isMusicOn) stopMusic();
+    introCinema.hidden = true;
+    entranceAudio.pause();
+    entranceAudioBlocked = false;
+    setIntroMuted(introVideo.muted);
+    introVideo.pause();
+    introVideo.currentTime = 0;
+    introVideo.classList.remove('is-active');
+    portraitReveal.classList.remove('is-revealing');
+    portraitReveal.hidden = true;
     introOverlay.classList.remove('is-leaving');
     body.classList.add('intro-active');
+    site.inert = true;
     progressBar.style.width = '0%';
 
-    introVideo.currentTime = 0;
-    introVideo.play().catch(usePhotoFallback);
+    introGarden.hidden = false;
+    introGarden.classList.remove('is-entering', 'is-waiting', 'is-tapped');
+    introGarden.classList.add('is-staged');
+    gardenCheeks.forEach((cheek) => { cheek.disabled = true; });
+
+    const run = introRun;
+    const enterWhenReady = () => {
+      if (run === introRun) enterGarden();
+    };
+    gardenArtwork.decode().then(enterWhenReady, enterWhenReady);
+  }
+
+  function playEntranceMusic() {
+    if (!introGarden.classList.contains('is-entering') || introVideo.muted || reducedMotion.matches) return;
+    const run = introRun;
+    entranceAudio.currentTime = (performance.now() - entranceStartedAt) / 1000;
+    entranceAudio.play().then(() => {
+      if (run !== introRun || !introGarden.classList.contains('is-entering') || introVideo.muted) return;
+      const elapsed = (performance.now() - entranceStartedAt) / 1000;
+      if (elapsed < entranceDuration / 1000 && Math.abs(entranceAudio.currentTime - elapsed) > .12) {
+        entranceAudio.currentTime = elapsed;
+      }
+      entranceAudioBlocked = false;
+      setIntroMuted(false);
+    }).catch((error) => {
+      if (run !== introRun || introVideo.muted || error.name !== 'NotAllowedError') return;
+      if (!introGarden.classList.contains('is-entering') && !introGarden.classList.contains('is-waiting')) return;
+      entranceAudioBlocked = true;
+      setIntroMuted(false);
+    });
+  }
+
+  function enterGarden() {
+    introGarden.classList.remove('is-staged', 'is-waiting');
+    introGarden.classList.add('is-entering');
+    gardenCheeks.forEach((cheek) => { cheek.disabled = true; });
+    entranceStartedAt = performance.now();
+    gardenMotion?.reset();
+    playEntranceMusic();
+    gardenTimer = setTimeout(() => {
+      entranceAudio.pause();
+      introGarden.classList.replace('is-entering', 'is-waiting');
+      gardenCheeks.forEach((cheek) => { cheek.disabled = false; });
+    }, reducedMotion.matches ? 0 : entranceDuration);
+  }
+
+  function tapGardenCheek() {
+    if (!introGarden.classList.contains('is-waiting')) return;
+    introGarden.classList.replace('is-waiting', 'is-tapped');
+    gardenCheeks.forEach((cheek) => { cheek.disabled = true; });
+    entranceAudio.pause();
+    entranceAudioBlocked = false;
+    setIntroMuted(introVideo.muted);
+    const run = introRun;
+    const stage = introGarden.getBoundingClientRect();
+    const character = gardenCharacter.getBoundingClientRect();
+    // Match the screen-right child pupil to the adult eye in the video's opening frame.
+    const pupilX = character.x - stage.x + character.width * .563;
+    const pupilY = character.y - stage.y + character.height * .154;
+    const ratio = introVideo.videoWidth && introVideo.videoHeight
+      ? introVideo.videoWidth / introVideo.videoHeight : 16 / 9;
+    const videoWidth = Math.min(stage.width, stage.height * ratio);
+    const videoHeight = videoWidth / ratio;
+    const eyeX = (stage.width - videoWidth) / 2 + videoWidth * .365;
+    const eyeY = (stage.height - videoHeight) / 2 + videoHeight * .583;
+    portraitReveal.style.setProperty('--iris-x', `${eyeX}px`);
+    portraitReveal.style.setProperty('--iris-y', `${eyeY}px`);
+    if (!reducedMotion.matches && gardenCamera.animate) {
+      const scale = Math.max(stage.width, stage.height) / (character.width * .105);
+      gardenZoom = gardenCamera.animate([
+        { transform: 'none', transformOrigin: `${pupilX}px ${pupilY}px`, offset: 0 },
+        { transform: 'scale(1.06)', transformOrigin: `${pupilX}px ${pupilY}px`, offset: .33, easing: 'cubic-bezier(.45, 0, .42, 1)' },
+        { transform: `translate(${eyeX - pupilX}px, ${eyeY - pupilY}px) scale(${scale})`, transformOrigin: `${pupilX}px ${pupilY}px`, offset: 1 }
+      ], { duration: 1700, fill: 'forwards' });
+      gardenZoom.pause();
+      gardenZoom.currentTime = 0;
+    }
+
+    function syncPortrait() {
+      if (run !== introRun || !introVideo.classList.contains('is-active') || introGarden.hidden) return;
+      const time = introVideo.currentTime;
+      if (gardenZoom) gardenZoom.currentTime = Math.min(time * 1000, 1700);
+      if (time >= irisCueSeconds && portraitReveal.hidden) {
+        portraitReveal.hidden = false;
+        // Render the closed iris once before transitioning its radius.
+        void portraitReveal.offsetWidth;
+        portraitReveal.classList.add('is-revealing');
+        gardenTimer = setTimeout(() => {
+          introGarden.hidden = true;
+          gardenZoom?.cancel();
+          gardenMotion?.stop();
+        }, reducedMotion.matches ? 330 : 950);
+      }
+      portraitFrame = requestAnimationFrame(syncPortrait);
+    }
+
+    // Start in the tap handler for mobile audio permission. The opening of the
+    // media file is silent until the push-in, and the iris follows its clock.
+    introVideo.classList.add('is-active');
+    introVideo.play().catch((error) => {
+      if (run !== introRun) return;
+      if (error.name !== 'NotAllowedError') throw error;
+      setIntroMuted(true);
+      return introVideo.play();
+    }).then(syncPortrait).catch(() => {
+      if (run === introRun) usePhotoFallback();
+    });
   }
 
   function usePhotoFallback() {
@@ -213,6 +385,7 @@
   });
   introVideo.addEventListener('ended', finishIntro);
   introVideo.addEventListener('error', usePhotoFallback);
+  gardenCheeks.forEach((cheek) => cheek.addEventListener('click', tapGardenCheek));
   startIntro();
 
   skipBtn.addEventListener('click', finishIntro);
@@ -221,8 +394,110 @@
     startIntro();
   });
 
-  openSurpriseBtn.addEventListener('click', () => {
-    setTimeout(() => launchConfetti(55), 350);
+  // ---------------- Surprise Sudoku ----------------
+  const surpriseSection = document.getElementById('surprise');
+  const sudokuDialog = document.getElementById('surprise-dialog');
+  const sudoku = document.getElementById('surprise-puzzle');
+  const sudokuBoard = document.getElementById('sudoku-board');
+  const sudokuKeypad = document.getElementById('sudoku-keypad');
+  const sudokuFeedback = document.getElementById('sudoku-feedback');
+  const letter = document.getElementById('letter');
+  const memories = document.getElementById('memories');
+  const memoriesLinks = [openSurpriseBtn, document.getElementById('open-memories-btn')];
+  const solution = [
+    5, 3, 4, 6, 7, 8, 9, 1, 2,
+    6, 7, 8, 9, 1, 2, 5, 3, 4,
+    9, 1, 2, 5, 3, 4, 6, 7, 8,
+    3, 4, 6, 7, 8, 9, 1, 2, 5,
+    7, 8, 9, 1, 2, 5, 3, 4, 6,
+    1, 2, 5, 3, 4, 6, 7, 8, 9,
+    4, 6, 7, 8, 9, 1, 2, 5, 3,
+    8, 9, 1, 2, 5, 3, 4, 6, 7,
+    2, 5, 3, 4, 6, 7, 8, 9, 1
+  ];
+  const blanks = new Set([0, 12, 24, 28, 40, 52, 56, 68, 80]);
+  const answers = [];
+  let selectedCell;
+
+  memoriesLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (!memories.hidden) return;
+      event.preventDefault();
+      sudokuDialog.showModal();
+    });
+  });
+
+  document.getElementById('close-sudoku').addEventListener('click', () => sudokuDialog.close());
+
+  solution.forEach((digit, index) => {
+    const row = Math.floor(index / 9) + 1;
+    const column = index % 9 + 1;
+    const editable = blanks.has(index);
+    const cell = document.createElement(editable ? 'input' : 'span');
+    cell.className = 'sudoku-cell';
+    if (editable) {
+      cell.inputMode = 'none';
+      cell.autocomplete = 'off';
+      cell.maxLength = 1;
+      cell.setAttribute('aria-label', `Row ${row}, column ${column}`);
+      cell.addEventListener('focus', () => {
+        selectedCell?.classList.remove('is-selected');
+        selectedCell = cell;
+        cell.classList.add('is-selected');
+      });
+      answers.push({ cell, digit });
+    } else {
+      cell.textContent = digit;
+    }
+    sudokuBoard.append(cell);
+  });
+
+  for (let digit = 1; digit <= 9; digit += 1) {
+    const key = document.createElement('button');
+    key.type = 'button';
+    key.textContent = digit;
+    key.addEventListener('click', () => {
+      const cell = selectedCell ?? answers[0].cell;
+      cell.value = digit;
+      cell.dispatchEvent(new Event('input', { bubbles: true }));
+      if (sudokuDialog.open) {
+        const nextBlank = answers.find(({ cell }) => !cell.value);
+        (nextBlank?.cell ?? cell).focus();
+      }
+    });
+    sudokuKeypad.append(key);
+  }
+
+  function unlockMemories() {
+    surpriseSection.hidden = false;
+    letter.hidden = false;
+    memories.hidden = false;
+    sudokuDialog.close();
+    memoriesLinks.forEach((link) => link.removeAttribute('aria-haspopup'));
+    history.replaceState(history.state, '', '#memories');
+    document.getElementById('memories-title').focus({ preventScroll: true });
+    memories.scrollIntoView({ block: 'start' });
+    launchConfetti(55);
+  }
+
+  sudoku.addEventListener('input', (event) => {
+    const cell = event.target;
+    cell.value = cell.value.replace(/[^1-9]/g, '').slice(0, 1);
+    cell.removeAttribute('aria-invalid');
+    sudokuFeedback.textContent = '';
+    if (answers.every(({ cell, digit }) => cell.value === String(digit))) unlockMemories();
+  });
+
+  sudoku.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const wrongAnswers = answers.filter(({ cell, digit }) => cell.value !== String(digit));
+    if (!wrongAnswers.length) {
+      unlockMemories();
+      return;
+    }
+    wrongAnswers.forEach(({ cell }) => cell.setAttribute('aria-invalid', 'true'));
+    sudokuFeedback.textContent = 'Check the highlighted squares. Each row needs one of every number from 1 to 9.';
+    wrongAnswers[0].cell.focus();
   });
 
   // ---------------- Scroll Reveal ----------------

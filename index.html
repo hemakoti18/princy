@@ -4,13 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TE AMO — Happy Birthday, Princy</title>
+  <link rel="preload" href="assets/intro/garden-girl.webp" as="image" fetchpriority="high" />
+  <link rel="preload" href="assets/intro/garden.webp" as="image" />
+  <link rel="stylesheet" href="styles.css?v=garden-walk" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=meghana-overlap" />
 </head>
 <body class="intro-active">
   <!-- Ambient Floating Sparkles Canvas -->
@@ -22,15 +24,36 @@
   <audio id="bg-audio" preload="none" loop>
     <source src="assets/song.mp3" type="audio/mpeg" />
   </audio>
+  <audio id="garden-entrance-audio" src="assets/intro/garden-entrance.mp3" preload="auto"></audio>
 
   <!-- =========================================================
-       CINEMATIC OPENING INTRO (plays automatically on load)
+       CINEMATIC OPENING INTRO
        ========================================================= -->
   <div id="intro-overlay" class="intro-overlay" role="dialog" aria-label="Birthday Intro">
-    <video id="intro-video" class="intro-video" src="assets/intro.mp4" playsinline muted preload="auto" aria-label="Princy's eyes, smile, earrings and pendant"></video>
+    <div id="intro-garden" class="intro-garden is-staged">
+      <div class="garden-camera">
+        <div class="garden-backdrop" aria-hidden="true"></div>
+        <div class="garden-light" aria-hidden="true"></div>
+        <div class="garden-character">
+          <div class="garden-shadow" aria-hidden="true"></div>
+          <img id="garden-artwork" src="assets/intro/garden-girl.webp" width="1024" height="1536" alt="A little girl in a floral dress standing in a sunlit garden" fetchpriority="high" />
+          <canvas id="garden-motion" aria-hidden="true"></canvas>
+          <button class="garden-cheek garden-cheek-left" type="button" aria-label="Tap her left cheek" aria-describedby="garden-prompt" disabled></button>
+          <button class="garden-cheek garden-cheek-right" type="button" aria-label="Tap her right cheek" aria-describedby="garden-prompt" disabled></button>
+          <div class="garden-hearts" aria-hidden="true">
+            <span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span>
+          </div>
+        </div>
+      </div>
+      <p id="garden-prompt" class="garden-prompt" aria-live="polite">Tap my cheeks for a little surprise! 💗</p>
+    </div>
+
+    <div id="intro-portrait" class="intro-portrait" hidden>
+      <video id="intro-video" class="intro-video" src="assets/intro/portrait-scored.mp4" poster="assets/intro/portrait-opening.jpg" playsinline preload="auto" aria-label="Princy's eyes, smile, earrings and pendant"></video>
+    </div>
 
     <!-- Dynamic Slow-Motion Photo Cinema Sequence -->
-    <div id="intro-cinema" class="intro-cinema">
+    <div id="intro-cinema" class="intro-cinema" hidden>
       <!-- Scene 1: Eyes Opening -->
       <div class="intro-scene scene-eyes" data-duration="3400">
         <div class="scene-img-wrap">
@@ -105,9 +128,9 @@
 
     <!-- Intro Controls -->
     <div class="intro-controls">
-      <button id="intro-sound-btn" class="intro-pill-btn" type="button" aria-label="Toggle intro music">
+      <button id="intro-sound-btn" class="intro-pill-btn" type="button" aria-label="Mute intro music" aria-pressed="false">
         <span class="note-icon">♪</span>
-        <span id="intro-sound-label">Play Music</span>
+        <span id="intro-sound-label">Mute Intro</span>
       </button>
       <button id="skip-intro-btn" class="intro-pill-btn skip-btn" type="button">
         Skip Intro →
@@ -164,23 +187,34 @@
           <p>Celebrating every glance, every laugh, every sparkle, and every memory that makes you unforgettable.</p>
         </div>
         <div class="cover-links">
-          <a href="#letter" id="open-surprise-btn">Open Your Surprise <span aria-hidden="true">↗</span></a>
-          <a href="#memories">Our Memories <span aria-hidden="true">↓</span></a>
+          <a href="#memories" id="open-surprise-btn" aria-haspopup="dialog">Open Your Surprise <span aria-hidden="true">↗</span></a>
+          <a href="#memories" id="open-memories-btn" aria-haspopup="dialog">Our Memories <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
 
-    <!-- Wax-Sealed Love Letter Section -->
-    <section id="letter" class="section letter-section">
+    <dialog id="surprise-dialog" class="sudoku-card" aria-labelledby="sudoku-title">
+      <button id="close-sudoku" class="sudoku-close" type="button" aria-label="Close Sudoku" autofocus>×</button>
+      <form id="surprise-puzzle">
+        <h2 id="sudoku-title" class="section-title">Mini Sudoku</h2>
+        <p id="sudoku-rules">Fill one blank per row to unlock Our Favorite Memories. Tap a square and choose a number from 1 to 9.</p>
+        <div id="sudoku-board" class="sudoku-board" role="group" aria-label="9 by 9 Sudoku" aria-describedby="sudoku-rules"></div>
+        <div id="sudoku-keypad" class="sudoku-keypad" role="group" aria-label="Numbers 1 to 9"></div>
+        <button class="btn-primary" type="submit">Check answers</button>
+        <p id="sudoku-feedback" class="sudoku-feedback" role="status"></p>
+      </form>
+    </dialog>
+
+    <section id="surprise" class="section letter-section" hidden>
       <div class="container narrow">
-        <article class="letter-card reveal-on-scroll">
+        <article id="letter" class="letter-card" hidden>
           <div class="wax-seal" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 20.5l-1.35-1.23C5.8 14.88 2.6 12 2.6 8.45 2.6 5.56 4.86 3.3 7.75 3.3c1.63 0 3.2.76 4.25 1.96 1.05-1.2 2.62-1.96 4.25-1.96 2.89 0 5.15 2.26 5.15 5.15 0 3.55-3.2 6.43-8.05 10.82L12 20.5z" />
             </svg>
           </div>
           <p class="letter-kicker">TE AMO</p>
-          <h2 class="section-title">A Little Note For You</h2>
+          <h2 id="letter-title" class="section-title" tabindex="-1">A Little Note For You</h2>
           <div class="letter-body">
             <p>
               To my favorite person — today is all about celebrating the light you bring into every room without even trying.
@@ -198,11 +232,11 @@
     </section>
 
     <!-- Polaroid Memory Gallery -->
-    <section id="memories" class="section memories-section">
+    <section id="memories" class="section memories-section" hidden>
       <div class="container">
         <div class="section-head reveal-on-scroll">
           <p class="eyebrow">MOMENTS FROZEN IN TIME</p>
-          <h2 class="section-title">Our Favorite Memories</h2>
+          <h2 id="memories-title" class="section-title" tabindex="-1">Our Favorite Memories</h2>
           <p class="section-sub">Tap any Polaroid to see it up close</p>
         </div>
 
@@ -465,6 +499,7 @@
     <button id="lightbox-next" class="lightbox-nav next" type="button" aria-label="Next photo">›</button>
   </div>
 
-  <script src="app.js"></script>
+  <script src="garden-motion.js?v=garden-walk" defer></script>
+  <script src="app.js?v=garden-entrance-music" defer></script>
 </body>
 </html>
